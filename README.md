@@ -16,7 +16,6 @@
   "participants": [
     {
       "name": "Ім'я",
-      "username": "telegram_username",
       "avatar": null,
       "min": 15,
       "max": 20,

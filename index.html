@@ -87,7 +87,6 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
 .ava { width: 56px; height: 56px; flex: none; border-radius: 50%; background: linear-gradient(140deg, var(--yellow), var(--amber)); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; letter-spacing: -.02em; overflow: hidden; border: 2px solid rgba(255, 255, 255, .8); }
 .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .name { font-weight: 700; font-size: 22px; letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; }
-.user { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
 .count { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .count b { font-weight: 700; font-size: 44px; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .count b small { font-family: var(--accent); font-style: italic; font-weight: 500; font-size: 22px; letter-spacing: 0; color: var(--soft); }
@@ -165,7 +164,7 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
       <span class="code">#рілс_7/15</span>
       <ul>
         <li>7 — який це за рахунком ваш контент, 15 — ваш мінімум</li>
-        <li><b>#рілс</b> — будь-яке коротке відео, TikTok теж</li>
+        <li><b>#рілс</b> — будь-яке відео: Reels, TikTok, Shorts, довге відео на YouTube</li>
         <li><b>#пост</b> — пост або карусель</li>
         <li><b>#сторіс</b> — 5 сторіс, це одна одиниця</li>
         <li><b>#телеграм</b> — пост у Telegram-каналі</li>
@@ -228,7 +227,7 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
         : x.done ? '<span class="state done">мінімум виконано' + (p.max > x.n ? ', до максимуму ще ' + (p.max - x.n) : '') + '</span>'
         : '<span class="state">до мінімуму ще ' + (min - x.n) + '</span>';
       return '<article class="card glass">' +
-        '<div class="who"><div class="ava">' + ava + '</div><div><p class="name">' + esc(p.name) + '</p>' + (p.username ? '<p class="user">@' + esc(p.username) + '</p>' : '') + '</div></div>' +
+        '<div class="who"><div class="ava">' + ava + '</div><div><p class="name">' + esc(p.name) + '</p></div></div>' +
         '<div class="count"><b>' + x.n + (min ? '<small> з ' + min + '</small>' : '') + '</b>' + (min ? '<span class="pct">' + x.pct + '%</span>' : '') + '</div>' +
         '<div class="track" role="img" aria-label="' + x.n + ' з ' + min + ', максимум ' + (p.max || min) + '"><div class="fill' + (x.done ? ' done' : '') + '" style="width:' + Math.min(100, x.n / max * 100) + '%"></div>' + (min ? '<div class="tick" style="left:calc(' + (min / max * 100) + '% - 2px)"></div>' : '') + '</div>' +
         (min ? '<div class="scale"><span>0</span><span>мін ' + min + (p.max && p.max !== min ? ' · макс ' + p.max : '') + '</span></div>' : '') +
