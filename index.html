@@ -80,6 +80,17 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
 .sort button { font: inherit; font-size: 15px; color: var(--ink); background: transparent; border: 0; border-radius: 999px; padding: 8px 18px 9px; cursor: pointer; }
 .sort button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
 .sort button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; flex: 1 1 auto; justify-content: flex-end; }
+.find { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 20px; border-radius: 999px; flex: 1 1 260px; max-width: 420px; min-width: 0; }
+.find:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+.find input { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; outline: none; padding: 8px 0 9px; min-width: 0; flex: 1; -webkit-appearance: none; appearance: none; }
+.find input::placeholder { color: var(--soft); opacity: .85; }
+.find input::-webkit-search-cancel-button { display: none; }
+.find button { font: inherit; font-size: 15px; color: var(--cream); background: var(--ink); border: 0; border-radius: 999px; padding: 8px 16px 9px; cursor: pointer; white-space: nowrap; }
+.find button[hidden] { display: none; }
+.find button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.find-note { font-size: 14px; color: var(--soft); margin-top: -4px; }
+.find-note[hidden] { display: none; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
 .card { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -148,11 +159,18 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
 
   <div class="bar-head">
     <h2>учасники<em>( кожен у своєму темпі )</em></h2>
-    <div class="sort glass" role="group" aria-label="Сортування">
-      <button type="button" id="sort-name" aria-pressed="true">за іменем</button>
-      <button type="button" id="sort-pct" aria-pressed="false">за прогресом</button>
+    <div class="tools">
+      <div class="find glass" role="search">
+        <input type="search" id="find" placeholder="знайдіть себе за іменем" aria-label="Пошук учасника за іменем" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="find-clear" hidden>усі</button>
+      </div>
+      <div class="sort glass" role="group" aria-label="Сортування">
+        <button type="button" id="sort-name" aria-pressed="true">за іменем</button>
+        <button type="button" id="sort-pct" aria-pressed="false">за прогресом</button>
+      </div>
     </div>
   </div>
+  <p class="find-note" id="find-note" hidden>Пошук запам’ятається на цьому пристрої. Щоб знову бачити всіх, натисніть «усі».</p>
   <section class="grid" id="grid" aria-label="Учасники"></section>
 
   <section class="how">
@@ -199,12 +217,12 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
 
   // Фото тих, кого бот ще не бачив: з чату, за ім'ям. Фото з Telegram (p.avatar) завжди важливіше.
   var AVA = {
-    'anna': 'avatars/anna.jpg',
+    'анна': 'avatars/anna.jpg',
     'софія': 'avatars/sofia.jpg',
-    'iryna': 'avatars/iryna.jpg',
-    'tatyana': 'avatars/tatyana.jpg',
+    'ірина': 'avatars/iryna.jpg',
+    'тетяна': 'avatars/tatyana.jpg',
     'алінарезніченко': 'avatars/alina-r.jpg',
-    'anastasiiailnytska': 'avatars/anastasiia-i.jpg',
+    'анастасіяільницька': 'avatars/anastasiia-i.jpg',
     'роман': 'avatars/roman.jpg',
     'анастасіякоропатва': 'avatars/anastasia-k.jpg',
     'єлизавета': 'avatars/yelyzaveta.jpg',
@@ -212,6 +230,25 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
     'вероніка': 'avatars/veronika.jpg'
   };
   function avaKey(name) { return String(name || '').toLowerCase().replace(/[^a-zа-яіїєґ]/g, ''); }
+
+  // Пошук за іменем: без регістру й апострофів; латиниця шукає і по транслітерації (Daria → Дарʼя).
+  var FIND_KEY = 'itc3-find';
+  function norm(s) { return String(s || '').toLowerCase().replace(/['ʼ’`]/g, '').replace(/[^a-zа-яіїєґё0-9]+/g, ' ').trim(); }
+  var TR = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': ['ye', 'ie'], 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': ['yi', 'i'], 'й': ['y', 'i'], 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ь': '', 'ю': ['yu', 'iu'], 'я': ['ya', 'ia'] };
+  function translit(s) {
+    return norm(s).replace(/[а-яіїєґё]/g, function (c, i, str) {
+      var t = TR[c];
+      if (t === undefined) return c;
+      return typeof t === 'string' ? t : (i === 0 || str[i - 1] === ' ' ? t[0] : t[1]);
+    });
+  }
+  function hits(name, q) {
+    if (!q) return true;
+    var n = norm(name), t = translit(name), tq = translit(q);
+    return n.indexOf(q) >= 0 || t.indexOf(q) >= 0 || t.indexOf(tq) >= 0;
+  }
+  function loadFind() { try { return localStorage.getItem(FIND_KEY) || ''; } catch (e) { return ''; } }
+  function saveFind(v) { try { if (v) localStorage.setItem(FIND_KEY, v); else localStorage.removeItem(FIND_KEY); } catch (e) {} }
 
   function show(D) {
     if (D.demo) $('demo').hidden = false;
@@ -252,17 +289,26 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
         (x.mix.length ? '<div class="mix" role="img" aria-label="Типи контенту: ' + mixText(x.mix) + '">' + mixHtml(x.mix) + '</div><div class="legend">' + legendHtml(x.mix) + '</div>' : '') +
         '</article>';
     }
-    function render(mode) {
-      var list = people.slice().sort(mode === 'pct'
+    var mode = 'name';
+    function render() {
+      var q = norm($('find').value);
+      var list = people.filter(function (x) { return hits(x.p.name, q); }).sort(mode === 'pct'
         ? function (a, b) { return b.pct - a.pct || a.p.name.localeCompare(b.p.name, 'uk'); }
         : function (a, b) { return a.p.name.localeCompare(b.p.name, 'uk'); });
-      $('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="empty glass">Поки тут порожньо. Перші картки з’являться після перших звітів у чаті.</p>';
+      $('grid').innerHTML = list.length ? list.map(card).join('')
+        : q ? '<p class="empty glass">Нікого не знайшли. Спробуйте ім’я так, як воно написане на сторінці.</p>'
+        : '<p class="empty glass">Поки тут порожньо. Перші картки з’являться після перших звітів у чаті.</p>';
+      $('find-clear').hidden = !q;
+      $('find-note').hidden = !q;
       $('sort-name').setAttribute('aria-pressed', mode !== 'pct');
       $('sort-pct').setAttribute('aria-pressed', mode === 'pct');
     }
-    $('sort-name').onclick = function () { render('name'); };
-    $('sort-pct').onclick = function () { render('pct'); };
-    render('name');
+    $('sort-name').onclick = function () { mode = 'name'; render(); };
+    $('sort-pct').onclick = function () { mode = 'pct'; render(); };
+    $('find').value = loadFind();
+    $('find').oninput = function () { saveFind($('find').value.trim()); render(); };
+    $('find-clear').onclick = function () { $('find').value = ''; saveFind(''); render(); $('find').focus(); };
+    render();
   }
 
   // Дані лежать поруч у data.json: саме цей файл оновлює збирач двічі на день.
