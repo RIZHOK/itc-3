@@ -197,6 +197,22 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
   function legendHtml(m) { return m.map(function (x) { return '<span><i style="background:' + x.t.color + '"></i>' + x.t.label + ' ' + x.pct + '%</span>'; }).join(''); }
   function mixText(m) { return m.map(function (x) { return x.t.label + ' ' + x.pct + '%'; }).join(', '); }
 
+  // Фото тих, кого бот ще не бачив: з чату, за ім'ям. Фото з Telegram (p.avatar) завжди важливіше.
+  var AVA = {
+    'anna': 'avatars/anna.jpg',
+    'софія': 'avatars/sofia.jpg',
+    'iryna': 'avatars/iryna.jpg',
+    'tatyana': 'avatars/tatyana.jpg',
+    'алінарезніченко': 'avatars/alina-r.jpg',
+    'anastasiiailnytska': 'avatars/anastasiia-i.jpg',
+    'роман': 'avatars/roman.jpg',
+    'анастасіякоропатва': 'avatars/anastasia-k.jpg',
+    'єлизавета': 'avatars/yelyzaveta.jpg',
+    'олена': 'avatars/olena.jpg',
+    'вероніка': 'avatars/veronika.jpg'
+  };
+  function avaKey(name) { return String(name || '').toLowerCase().replace(/[^a-zа-яіїєґ]/g, ''); }
+
   function show(D) {
     if (D.demo) $('demo').hidden = false;
     var start = new Date(D.start + 'T00:00:00'), upd = new Date(D.updated);
@@ -221,7 +237,8 @@ h2 em { font-family: var(--accent); font-weight: 500; font-size: 1.05em; letter-
     function card(x) {
       var p = x.p, min = p.min || 0, max = Math.max(p.max || min || 1, x.n, 1);
       var initials = p.name.trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
-      var ava = p.avatar ? '<img src="' + esc(p.avatar) + '" alt="">' : esc(initials);
+      var src = p.avatar || AVA[avaKey(p.name)];
+      var ava = src ? '<img src="' + esc(src) + '" alt="">' : esc(initials);
       var state = !min ? '<span class="state zero">ціль ще не вписана</span>'
         : x.n === 0 ? '<span class="state zero">ще попереду</span>'
         : x.done ? '<span class="state done">мінімум виконано' + (p.max > x.n ? ', до максимуму ще ' + (p.max - x.n) : '') + '</span>'
